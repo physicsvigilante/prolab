@@ -1,0 +1,26 @@
+if not loadModel(Modelica,{"4.1.0"},requireExactVersion=true) then
+  print(getErrorString()); exit(1);
+end if;
+if getVersion(Modelica) <> "4.1.0" then
+  print("Unexpected MSL"); exit(1);
+end if;
+if not loadFile("Witnesses.mo") then
+  print(getErrorString()); exit(1);
+end if;
+// Discovery and native source exports, not a custom component registry.
+writeFile("results/RotationalEMF.mo",list(Modelica.Electrical.Analog.Basic.RotationalEMF));
+writeFile("results/Resistor.mo",list(Modelica.Electrical.Analog.Basic.Resistor));
+writeFile("results/Damper.mo",list(Modelica.Mechanics.Rotational.Components.Damper));
+writeFile("results/motor-flat.mo",instantiateModel(ProNativeRound2.ElectroThermalMotor));
+writeFile("results/orbit-flat.mo",instantiateModel(ProNativeRound2.PeriodicOrbit));
+writeFile("results/tail-flat.mo",instantiateModel(ProNativeRound2.TwoModeTail));
+writeFile("results/motor-instance.json",getModelInstance(ProNativeRound2.ElectroThermalMotor,prettyPrint=true));
+getErrorString();
+// Compile each topology once. analyze.py checks artifacts, invokes executables,
+// captures diagnostics, validates effective parameters and compares references.
+buildModel(ProNativeRound2.TwoModeTail,startTime=0,stopTime=8,numberOfIntervals=800,tolerance=1e-10,outputFormat="csv",fileNamePrefix="tail");
+getErrorString();
+buildModel(ProNativeRound2.PeriodicOrbit,startTime=0,stopTime=6.283185307179586,numberOfIntervals=1200,tolerance=1e-9,outputFormat="csv",fileNamePrefix="orbit");
+getErrorString();
+buildModel(ProNativeRound2.ElectroThermalMotor,startTime=0,stopTime=20,numberOfIntervals=2000,tolerance=1e-8,outputFormat="csv",fileNamePrefix="motor");
+getErrorString();
