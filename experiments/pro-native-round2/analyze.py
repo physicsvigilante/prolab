@@ -3,6 +3,7 @@ import csv
 import hashlib
 import json
 import math
+import re
 import shutil
 import subprocess
 import time
@@ -17,6 +18,8 @@ OUT = Path('results')
 OUT.mkdir(exist_ok=True)
 REPORT = {'experiment': 'pro-native-round2', 'author': 'Pro (GPT-6 Astra Pro)',
           'status': 'RUNNING', 'runs': [], 'findings': {},
+          'revision': 'native-runtime-flags-v2',
+          'supersedes_variation_evidence_from_run': 46461016900,
           'scope': 'Independent Linux native-model experiments, not frozen Windows PhysLab qualification.'}
 
 def save():
@@ -26,24 +29,43 @@ def require(ok, message):
     if not ok:
         raise AssertionError(message)
 
+def effective_settings(log, expected, method):
+    require('override variable name not found' not in log, 'Unapplied parameter/settings override')
+    actual = {}
+    for key,value in expected.items():
+        match = re.search(r'\b'+key+r' = ([+\-0-9.eE]+)', log)
+        require(match is not None, 'Native settings echo missing: '+key)
+        actual[key] = float(match.group(1))
+        # Native echo uses %g (six significant figures); CSV grid is checked separately.
+        require(math.isclose(actual[key],value,rel_tol=1e-5,abs_tol=0.), 'Setting mismatch: '+key)
+    require('solver method: '+method in log, 'Native solver echo mismatch')
+    return actual
+
 def simulate(exe, name, stop, intervals, tol, parameters=None, method='dassl', maxstep=0.02):
     parameters = parameters or {}
     require(Path(exe).is_file(), 'Missing compiled executable: '+exe)
     target = OUT/(name+'.csv')
-    overrides = {'startTime': 0, 'stopTime': stop, 'stepSize': stop/intervals,
-                 'tolerance': tol, **parameters}
-    cmd = ['./'+exe, '-s='+method, '-r='+str(target), '-lv=LOG_SOLVER,LOG_STATS',
-           '-override='+','.join(f'{k}={v:.17g}' for k,v in overrides.items()),
-           '-maxStepSize='+str(maxstep)]
+    settings = {'startTime': 0., 'stopTime': stop, 'stepSize': stop/intervals, 'tolerance': tol}
+    cmd = ['./'+exe, '-s='+method, '-r='+str(target),
+           '-lv=LOG_SOLVER,LOG_STATS,LOG_SIMULATION', '-maxStepSize='+str(maxstep)]
+    # In 1.27.1 numerical settings have their own flags; -override is for model variables.
+    cmd += [f'-{k}={v:.17g}' for k,v in settings.items()]
+    if parameters:
+        cmd += ['-override='+','.join(f'{k}={v:.17g}' for k,v in parameters.items())]
     started = time.perf_counter()
     proc = subprocess.run(cmd, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                           timeout=90, check=False)
     elapsed = time.perf_counter()-started
     (OUT/(name+'.log')).write_text(proc.stdout)
     rec = {'id': name, 'command': cmd, 'method_requested': method,
-           'parameters_requested': parameters, 'wall_s': elapsed, 'returncode': proc.returncode}
+           'parameters_requested': parameters, 'settings_requested': settings,
+           'wall_s': elapsed, 'returncode': proc.returncode}
     REPORT['runs'].append(rec)
     require(proc.returncode == 0, name+': native process failed; see saved log')
+    rec['settings_observed'] = effective_settings(proc.stdout, settings, method)
+    rec['warnings'] = [line for line in proc.stdout.splitlines() if '| warning |' in line]
+    if method == 'gbode':
+        require('Chosen gbode method: esdirk4' in proc.stdout, 'Unexpected GBODE algorithm')
     require(target.is_file(), name+': missing CSV')
     with target.open(newline='') as f:
         rows = list(csv.DictReader(f))
@@ -53,7 +75,13 @@ def simulate(exe, name, stop, intervals, tol, parameters=None, method='dassl', m
     ts = data['time']
     require(abs(ts[0]) < 1e-12 and abs(ts[-1]-stop) < 1e-8, name+': wrong horizon')
     require(np.all(np.diff(ts) >= 0), name+': unordered times')
-    rec.update(samples=len(rows), csv_sha256=hashlib.sha256(target.read_bytes()).hexdigest())
+    expected = np.linspace(0, stop, intervals+1)
+    pos = np.clip(np.searchsorted(ts, expected), 0, len(ts)-1)
+    distances = np.minimum(abs(ts[pos]-expected), abs(ts[np.maximum(pos-1,0)]-expected))
+    grid_error = float(max(distances))
+    require(grid_error < 1e-9*max(1.,stop), name+': requested output grid not emitted')
+    rec.update(samples=len(rows), max_output_grid_time_error=grid_error,
+               csv_sha256=hashlib.sha256(target.read_bytes()).hexdigest())
     return data
 
 def orbit_reference(h):
