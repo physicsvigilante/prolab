@@ -4,8 +4,8 @@ Standalone OpenModelica + Python computational laboratory for ChatGPT Pro and au
 
 ## Runtime and scope
 
-- Official OpenModelica Linux image, version 1.27.1. The workflow resolves and records the base-image digest and checks the compiler version.
-- Modelica Standard Library 4.1.0 installed via OpenModelica's package manager and checked at image build.
+- Official OpenModelica Linux image, version 1.27.1, pinned to its observed image digest. The workflow records the digest and checks the compiler version.
+- Modelica Standard Library 4.1.0 installed via OpenModelica's package manager and checked at image build. The package manager's selected maintenance revision is recorded in msl-install.log; it is not yet an immutable source pin.
 - Python 3, NumPy, SciPy and SymPy from the container distribution; exact installed versions recorded in each run. These packages are not yet immutable version pins.
 - Native .mo and .mos scripts, optional Python analysis. No PhysLab engine, authoring grammar or verification layer.
 - Linux OpenModelica is not the same binary as the frozen Windows PhysLab toolchain. Treat results as independent experiments, not exact v1 qualification.
@@ -14,7 +14,7 @@ Standalone OpenModelica + Python computational laboratory for ChatGPT Pro and au
 
 1. Create a branch named `lab/<unique-name>` from main. Only trusted collaborators with repository write permission should do this.
 2. Add `experiments/<unique-name>/run.mos`, any .mo files and optional `analyze.py`. All paths in the experiment are relative to its directory. The wrapper creates `results/` before running. Use native OMC scripting and explicit error/exit checks. To keep files, put them in `results/`; e.g. trajectories, flattened equations, plots, JSON, logs. See `experiments/smoke/`.
-3. Commit the experiment files first. Then update root `request.txt` with exactly one line: the experiment name, e.g. `rc-investigation`. Pushing that change on main or a lab/* branch triggers the workflow. If the request name is unchanged, use a new branch/name, or manually run **OpenModelica experiment** in Actions and supply the experiment name. No issue-comment execution.
+3. Commit the experiment files first. Then update root `request.txt` with the experiment name on its first line, e.g. `rc-investigation`. Pushing that change on main or a lab/* branch triggers the workflow. If the request name is unchanged, change an optional second line (a unique request ID), or manually run **OpenModelica experiment** in Actions and supply the experiment name. No issue-comment execution.
 4. Go to [Actions](https://github.com/physicsvigilante/prolab/actions). Read the job log and download the `prolab-results-<run-id>-<attempt>` artifact. The log contains the environment versions and optional results/result.json. The artifact contains logs, provenance, the experiment's results, and execution status. Check the job conclusion and actual outputs before relying on them.
 5. Cite the experiment commit, run URL, output and interpretation in your PhysLab issue comment.
 

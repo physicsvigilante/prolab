@@ -20,6 +20,7 @@ collect() {
 }
 trap collect EXIT
 omc --version | tee /out/omc-version.txt
+cp /home/prolab/msl-install.log /out/msl-install.log
 python3 -c 'import sys,numpy,scipy,sympy; print(sys.version); print("numpy",numpy.__version__,"scipy",scipy.__version__,"sympy",sympy.__version__)' | tee /out/python-versions.txt
 test -f run.mos
 omc run.mos 2>&1 | tee /out/omc.log

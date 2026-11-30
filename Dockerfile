@@ -1,4 +1,4 @@
-ARG BASE_IMAGE=openmodelica/openmodelica:v1.27.1-minimal
+ARG BASE_IMAGE=openmodelica/openmodelica@sha256:ac9a0223e69b8055d444b42f58ccb9680342b56848c68b81385bf83d7c0ba824
 FROM ${BASE_IMAGE}
 USER root
 RUN apt-get update && apt-get install -y --no-install-recommends python3 python3-numpy python3-scipy python3-sympy && rm -rf /var/lib/apt/lists/*
@@ -8,5 +8,5 @@ ENV HOME=/home/prolab
 ENV OPENMODELICALIBRARY=/home/prolab/.openmodelica/libraries
 USER prolab
 WORKDIR /home/prolab
-RUN omc --version && omc --version | grep -E '(^|[^0-9])1\.27\.1([^0-9]|$)' && omc /opt/prolab/install.mos
+RUN omc --version && omc --version | grep -E '(^|[^0-9])1\.27\.1([^0-9]|$)' && /bin/bash -o pipefail -c 'omc /opt/prolab/install.mos | tee /home/prolab/msl-install.log'
 ENTRYPOINT ["/bin/bash", "/opt/prolab/run.sh"]

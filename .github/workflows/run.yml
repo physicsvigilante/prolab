@@ -7,6 +7,9 @@ on:
     paths:
       - 'request.txt'
       - '.github/workflows/run.yml'
+      - 'Dockerfile'
+      - 'runtime/**'
+      - 'experiments/smoke/**'
   workflow_dispatch:
     inputs:
       experiment:
@@ -39,7 +42,7 @@ jobs:
         run: |
           set -euo pipefail
           name="$MANUAL_EXPERIMENT"
-          if [[ -z "$name" ]]; then name=$(cat request.txt); fi
+          if [[ -z "$name" ]]; then name=$(head -n 1 request.txt); fi
           [[ "$name" =~ ^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$ ]]
           source_dir="$GITHUB_WORKSPACE/experiments/$name"
           [[ -d "$source_dir" && ! -L "$source_dir" && -f "$source_dir/run.mos" ]]
@@ -58,7 +61,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          base=openmodelica/openmodelica:v1.27.1-minimal
+          base=openmodelica/openmodelica@sha256:ac9a0223e69b8055d444b42f58ccb9680342b56848c68b81385bf83d7c0ba824
           docker pull "$base"
           resolved=$(docker image inspect "$base" --format '{{index .RepoDigests 0}}')
           printf 'base_image=%s\n' "$resolved" | tee -a "$PROLAB_OUT/provenance.txt"

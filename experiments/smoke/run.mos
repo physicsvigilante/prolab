@@ -21,9 +21,6 @@ end if;
 if not writeFile("results/flattened.mo", flat) then
   exit(1);
 end if;
-res := simulate(RCProbe, startTime=0, stopTime=5, numberOfIntervals=200, tolerance=1e-9, method="dassl", outputFormat="csv", fileNamePrefix="rc");
+simulate(RCProbe, startTime=0, stopTime=5, numberOfIntervals=200, tolerance=1e-9, method="dassl", outputFormat="csv", fileNamePrefix="rc");
 getErrorString();
-if res.resultFile == "" then
-  print("No simulation result");
-  exit(1);
-end if;
+// Python checks that the result exists, is finite, reaches the horizon and agrees with both references.
