@@ -1,0 +1,19 @@
+if not loadModel(Modelica, {"4.1.0"}, requireExactVersion=true) then
+  print(getErrorString()); exit(1);
+end if;
+if getVersion(Modelica) <> "4.1.0" then
+  print("Unexpected MSL version"); exit(1);
+end if;
+print("PROLAB_MSL=" + getVersion(Modelica) + "\n");
+if not setCommandLineOptions("+d=visxml") then
+  print(getErrorString()); exit(1);
+end if;
+if not loadFile("VizProbe.mo") then
+  print(getErrorString()); exit(1);
+end if;
+checkModel(VizProbe);
+getErrorString();
+simulate(VizProbe, startTime=0, stopTime=1, numberOfIntervals=10,
+  tolerance=1e-10, method="dassl", outputFormat="csv", fileNamePrefix="viz_probe");
+getErrorString();
+// analyze.py independently gates output existence, event and smooth-segment accuracy.
