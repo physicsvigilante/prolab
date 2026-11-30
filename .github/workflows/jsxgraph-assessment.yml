@@ -21,20 +21,24 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p output/jsx
+          mkdir -p output/jsx output/npm
           git -C jsx rev-parse HEAD > output/jsx-commit.txt
           for part in src distrib package.json README.md CHANGELOG.md LICENSE.MIT LICENSE.LGPL COPYING; do
             if [ -e "jsx/$part" ]; then cp -R "jsx/$part" output/jsx/; fi
           done
+          cd output/npm
+          npm pack jsxgraph@1.14.3 --ignore-scripts --json > pack-metadata.json
+          tar -xzf jsxgraph-1.14.3.tgz
+          cd ../..
           find output -type l -delete
           python3 - <<'PY'
           import hashlib, json, pathlib
           root=pathlib.Path('output')
           files={str(p.relative_to(root)):hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(root.rglob('*')) if p.is_file()}
           (root/'SHA256SUMS.json').write_text(json.dumps(files,indent=2))
-          print('Public source files:',len(files))
+          print('Public release files:',len(files))
           PY
-      - name: Export public source snapshot
+      - name: Export public source snapshot and runtime
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         with:
           name: jsxgraph-public-release
