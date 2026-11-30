@@ -1,0 +1,28 @@
+if not loadModel(Modelica, {"4.1.0"}, requireExactVersion=true) then
+  print(getErrorString()); exit(1);
+end if;
+if getVersion(Modelica) <> "4.1.0" then exit(1); end if;
+print("PROLAB_MSL=" + getVersion(Modelica) + "\n");
+if not loadFile("PeriodicEvidence.mo") then
+  print(getErrorString()); exit(1);
+end if;
+// Native exports; no custom component registry or Modelica parser.
+if not writeFile("results/mechanical_flat.mo", instantiateModel(PeriodicEvidence.Mechanical)) then exit(1); end if;
+if not writeFile("results/calorimetric_flat.mo", instantiateModel(PeriodicEvidence.Calorimetric)) then exit(1); end if;
+if not writeFile("results/thermal_flat.mo", instantiateModel(PeriodicEvidence.ThermalTail)) then exit(1); end if;
+writeFile("results/mechanical_instance.json", getModelInstance(PeriodicEvidence.Mechanical));
+writeFile("results/msl_damper.mo", list(Modelica.Mechanics.Translational.Components.Damper));
+// Generate native linearization support on the same executable used for trajectories.
+setCommandLineOptions("-d=linearization");
+a := buildModel(PeriodicEvidence.Mechanical, stopTime=3.141592653589793,
+  numberOfIntervals=400, tolerance=1e-10, outputFormat="csv", fileNamePrefix="mechanical");
+print(getErrorString());
+if a[1] == "" then exit(1); end if;
+b := buildModel(PeriodicEvidence.Calorimetric, stopTime=62.83185307179586,
+  numberOfIntervals=4000, tolerance=1e-10, outputFormat="csv", fileNamePrefix="calorimetric");
+print(getErrorString());
+if b[1] == "" then exit(1); end if;
+c := buildModel(PeriodicEvidence.ThermalTail, stopTime=13,
+  numberOfIntervals=2600, tolerance=1e-12, outputFormat="csv", fileNamePrefix="thermal");
+print(getErrorString());
+if c[1] == "" then exit(1); end if;
