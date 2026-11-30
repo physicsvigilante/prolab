@@ -1,0 +1,53 @@
+name: JSXGraph assessment source snapshots
+on:
+  push:
+    branches: [lab/jsxgraph-assessment-20261201]
+    paths: [.github/workflows/jsxgraph-assessment.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  snapshots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Read exact mech_sb source
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: physicsvigilante/mech_sb
+          ref: 6a677d8bfd2b0785b39efb36ad414145045e949d
+          path: mech
+          persist-credentials: false
+      - name: Read exact JSXGraph release source
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: jsxgraph/jsxgraph
+          ref: 0f8690fb1a060b167bfa6f05d5fb63cf0293845c
+          path: jsx
+          persist-credentials: false
+      - name: Package selected source without executing it
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p output/mech output/jsx
+          git -C mech rev-parse HEAD > output/mech-commit.txt
+          git -C jsx rev-parse HEAD > output/jsx-commit.txt
+          git -C mech archive HEAD | tar -x -C output/mech
+          for part in src distrib package.json README.md CHANGELOG.md LICENSE.MIT LICENSE.LGPL COPYING; do
+            if [ -e "jsx/$part" ]; then cp -R "jsx/$part" output/jsx/; fi
+          done
+          find output -type l -delete
+          python3 - <<'PY'
+          import hashlib, json, pathlib
+          root=pathlib.Path('output')
+          files={str(p.relative_to(root)):hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(root.rglob('*')) if p.is_file()}
+          (root/'SHA256SUMS.json').write_text(json.dumps(files,indent=2))
+          print('Source files:',len(files))
+          PY
+      - name: Export source snapshots
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: jsxgraph-assessment-sources
+          path: output/
+          retention-days: 7
+          if-no-files-found: error
