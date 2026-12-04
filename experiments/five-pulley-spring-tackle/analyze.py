@@ -24,7 +24,7 @@ effective=M+16*m; omega=np.sqrt(k/effective); equilibrium=(4*m-M)*g/k
 qref=equilibrium*(1-np.cos(omega*t))
 uref=equilibrium*omega*np.sin(omega*t)
 aref=equilibrium*omega**2*np.cos(omega*t)
-Tref=m*(g+4*aref)
+Tref=m*(g-4*aref)
 def err(x,y): return float(np.max(np.abs(x-y)))
 errors={"load_rise_m":err(q,qref),"load_velocity_m_s":err(u,uref),"load_acceleration_m_s2":err(a,aref),
         "effort_drop_m":err(p,4*qref),"effort_velocity_m_s":err(ve,-4*uref),
