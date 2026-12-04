@@ -1,0 +1,13 @@
+if not loadModel(Modelica, {"4.1.0"}, requireExactVersion=true) then print(getErrorString()); exit(1); end if;
+if getVersion(Modelica) <> "4.1.0" then exit(1); end if;
+if not loadFile("ProbeCases.mo") then print(getErrorString()); exit(1); end if;
+if not setCommandLineOptions("-d=infoXmlOperations") then print(getErrorString()); exit(1); end if;
+writeFile("results/Single.instance.json",getModelInstance(ProbeCases.Single));
+writeFile("results/Echo.instance.json",getModelInstance(ProbeCases.Echo));
+writeFile("results/Echo.flat.mo",instantiateModel(ProbeCases.Echo));
+simulate(ProbeCases.Single,startTime=0,stopTime=1,numberOfIntervals=100,tolerance=1e-10,outputFormat="mat",fileNamePrefix="Single");
+getErrorString();
+simulate(ProbeCases.Echo,startTime=0,stopTime=1,numberOfIntervals=100,tolerance=1e-10,outputFormat="mat",fileNamePrefix="Echo");
+getErrorString();
+simulate(ProbeCases.DirectEcho,startTime=0,stopTime=1,numberOfIntervals=100,tolerance=1e-10,outputFormat="mat",fileNamePrefix="DirectEcho");
+getErrorString();
