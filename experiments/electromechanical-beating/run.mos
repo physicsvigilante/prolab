@@ -1,0 +1,17 @@
+if not loadModel(Modelica, {"4.1.0"}, requireExactVersion=true) then print(getErrorString()); exit(1); end if;
+if getVersion(Modelica) <> "4.1.0" then exit(1); end if;
+if not loadFile("CoupledEMOscillator.mo") or not loadFile("ResonatorView.mo") or not loadFile("OverlayProbe.mo") then print(getErrorString()); exit(1); end if;
+if not setCommandLineOptions("-d=visxml") then print(getErrorString()); exit(1); end if;
+checkModel(ResonatorView.Lossless);
+getErrorString();
+if not writeFile("results/Lossless.instance.json",getModelInstance(ResonatorView.Lossless)) then exit(1); end if;
+if not writeFile("results/Lossless.flat.mo",instantiateModel(ResonatorView.Lossless)) then exit(1); end if;
+simulate(ResonatorView.Lossless,startTime=0,stopTime=16,numberOfIntervals=1600,tolerance=1e-10,outputFormat="mat",fileNamePrefix="Lossless");
+getErrorString();
+checkModel(ResonatorView.Resistive);
+getErrorString();
+if not writeFile("results/Resistive.instance.json",getModelInstance(ResonatorView.Resistive)) then exit(1); end if;
+simulate(ResonatorView.Resistive,startTime=0,stopTime=16,numberOfIntervals=1600,tolerance=1e-10,outputFormat="mat",fileNamePrefix="Resistive");
+getErrorString();
+translateModel(OverlayProbe.TemplateScene,fileNamePrefix="Template");
+getErrorString();
