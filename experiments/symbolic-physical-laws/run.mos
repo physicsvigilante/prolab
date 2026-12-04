@@ -1,0 +1,143 @@
+if not loadModel(Modelica, {"4.1.0"}, requireExactVersion=true) then print(getErrorString()); exit(1); end if;
+if getVersion(Modelica) <> "4.1.0" then exit(1); end if;
+if not loadFile("LocalLaws.mo") then print(getErrorString()); exit(1); end if;
+if not loadFile("PhysicalTrace.mo") then print(getErrorString()); exit(1); end if;
+writeFile("results/Spring.source.mo", list(Modelica.Mechanics.Translational.Components.Spring));
+n := getEquationCount(Modelica.Mechanics.Translational.Components.Spring);
+if n <= 0 then print(getErrorString()); exit(1); end if;
+writeFile("results/Spring.equations.txt","");
+for i in 1:n loop
+  item := getNthEquation(Modelica.Mechanics.Translational.Components.Spring,i);
+  writeFile("results/Spring.equations.txt",item+"\n---\n",true);
+end for;
+
+writeFile("results/Damper.source.mo", list(Modelica.Mechanics.Translational.Components.Damper));
+n := getEquationCount(Modelica.Mechanics.Translational.Components.Damper);
+if n <= 0 then print(getErrorString()); exit(1); end if;
+writeFile("results/Damper.equations.txt","");
+for i in 1:n loop
+  item := getNthEquation(Modelica.Mechanics.Translational.Components.Damper,i);
+  writeFile("results/Damper.equations.txt",item+"\n---\n",true);
+end for;
+
+writeFile("results/Mass.source.mo", list(Modelica.Mechanics.Translational.Components.Mass));
+n := getEquationCount(Modelica.Mechanics.Translational.Components.Mass);
+if n <= 0 then print(getErrorString()); exit(1); end if;
+writeFile("results/Mass.equations.txt","");
+for i in 1:n loop
+  item := getNthEquation(Modelica.Mechanics.Translational.Components.Mass,i);
+  writeFile("results/Mass.equations.txt",item+"\n---\n",true);
+end for;
+
+writeFile("results/Fixed.source.mo", list(Modelica.Mechanics.Translational.Components.Fixed));
+n := getEquationCount(Modelica.Mechanics.Translational.Components.Fixed);
+if n <= 0 then print(getErrorString()); exit(1); end if;
+writeFile("results/Fixed.equations.txt","");
+for i in 1:n loop
+  item := getNthEquation(Modelica.Mechanics.Translational.Components.Fixed,i);
+  writeFile("results/Fixed.equations.txt",item+"\n---\n",true);
+end for;
+
+writeFile("results/PartialRigid.source.mo", list(Modelica.Mechanics.Translational.Interfaces.PartialRigid));
+n := getEquationCount(Modelica.Mechanics.Translational.Interfaces.PartialRigid);
+if n <= 0 then print(getErrorString()); exit(1); end if;
+writeFile("results/PartialRigid.equations.txt","");
+for i in 1:n loop
+  item := getNthEquation(Modelica.Mechanics.Translational.Interfaces.PartialRigid,i);
+  writeFile("results/PartialRigid.equations.txt",item+"\n---\n",true);
+end for;
+
+writeFile("results/PartialCompliant.source.mo", list(Modelica.Mechanics.Translational.Interfaces.PartialCompliant));
+n := getEquationCount(Modelica.Mechanics.Translational.Interfaces.PartialCompliant);
+if n <= 0 then print(getErrorString()); exit(1); end if;
+writeFile("results/PartialCompliant.equations.txt","");
+for i in 1:n loop
+  item := getNthEquation(Modelica.Mechanics.Translational.Interfaces.PartialCompliant,i);
+  writeFile("results/PartialCompliant.equations.txt",item+"\n---\n",true);
+end for;
+
+writeFile("results/PartialCompliantWithRelativeStates.source.mo", list(Modelica.Mechanics.Translational.Interfaces.PartialCompliantWithRelativeStates));
+n := getEquationCount(Modelica.Mechanics.Translational.Interfaces.PartialCompliantWithRelativeStates);
+if n <= 0 then print(getErrorString()); exit(1); end if;
+writeFile("results/PartialCompliantWithRelativeStates.equations.txt","");
+for i in 1:n loop
+  item := getNthEquation(Modelica.Mechanics.Translational.Interfaces.PartialCompliantWithRelativeStates,i);
+  writeFile("results/PartialCompliantWithRelativeStates.equations.txt",item+"\n---\n",true);
+end for;
+
+writeFile("results/RotationalEMF.source.mo", list(Modelica.Electrical.Analog.Basic.RotationalEMF));
+n := getEquationCount(Modelica.Electrical.Analog.Basic.RotationalEMF);
+if n <= 0 then print(getErrorString()); exit(1); end if;
+writeFile("results/RotationalEMF.equations.txt","");
+for i in 1:n loop
+  item := getNthEquation(Modelica.Electrical.Analog.Basic.RotationalEMF,i);
+  writeFile("results/RotationalEMF.equations.txt",item+"\n---\n",true);
+end for;
+
+writeFile("results/IdealGearR2T.source.mo", list(Modelica.Mechanics.Rotational.Components.IdealGearR2T));
+n := getEquationCount(Modelica.Mechanics.Rotational.Components.IdealGearR2T);
+if n <= 0 then print(getErrorString()); exit(1); end if;
+writeFile("results/IdealGearR2T.equations.txt","");
+for i in 1:n loop
+  item := getNthEquation(Modelica.Mechanics.Rotational.Components.IdealGearR2T,i);
+  writeFile("results/IdealGearR2T.equations.txt",item+"\n---\n",true);
+end for;
+
+writeFile("results/Resistor.source.mo", list(Modelica.Electrical.Analog.Basic.Resistor));
+n := getEquationCount(Modelica.Electrical.Analog.Basic.Resistor);
+if n <= 0 then print(getErrorString()); exit(1); end if;
+writeFile("results/Resistor.equations.txt","");
+for i in 1:n loop
+  item := getNthEquation(Modelica.Electrical.Analog.Basic.Resistor,i);
+  writeFile("results/Resistor.equations.txt",item+"\n---\n",true);
+end for;
+checkModel(LocalLaws.Original);
+getErrorString();
+flat := instantiateModel(LocalLaws.Original);
+if flat == "" then print(getErrorString()); exit(1); end if;
+writeFile("results/Original.flat.mo",flat);
+inst := getModelInstance(LocalLaws.Original);
+if inst == "" then print(getErrorString()); exit(1); end if;
+writeFile("results/Original.instance.json",inst);
+n := getConnectionCount(LocalLaws.Original);
+writeFile("results/Original.connections.tsv","");
+for i in 1:n loop
+  edge := getNthConnection(LocalLaws.Original,i);
+  writeFile("results/Original.connections.tsv",edge[1]+"\t"+edge[2]+"\n",true);
+end for;
+simulate(LocalLaws.Original,startTime=0,stopTime=1,numberOfIntervals=200,tolerance=1e-10,outputFormat="csv",fileNamePrefix="Original");
+getErrorString();
+
+checkModel(LocalLaws.Modified);
+getErrorString();
+flat := instantiateModel(LocalLaws.Modified);
+if flat == "" then print(getErrorString()); exit(1); end if;
+writeFile("results/Modified.flat.mo",flat);
+inst := getModelInstance(LocalLaws.Modified);
+if inst == "" then print(getErrorString()); exit(1); end if;
+writeFile("results/Modified.instance.json",inst);
+n := getConnectionCount(LocalLaws.Modified);
+writeFile("results/Modified.connections.tsv","");
+for i in 1:n loop
+  edge := getNthConnection(LocalLaws.Modified,i);
+  writeFile("results/Modified.connections.tsv",edge[1]+"\t"+edge[2]+"\n",true);
+end for;
+simulate(LocalLaws.Modified,startTime=0,stopTime=1,numberOfIntervals=200,tolerance=1e-10,outputFormat="csv",fileNamePrefix="Modified");
+getErrorString();
+
+checkModel(PhysicalTrace.Drive);
+getErrorString();
+flat := instantiateModel(PhysicalTrace.Drive);
+if flat == "" then print(getErrorString()); exit(1); end if;
+writeFile("results/Drive.flat.mo",flat);
+inst := getModelInstance(PhysicalTrace.Drive);
+if inst == "" then print(getErrorString()); exit(1); end if;
+writeFile("results/Drive.instance.json",inst);
+n := getConnectionCount(PhysicalTrace.Drive);
+writeFile("results/Drive.connections.tsv","");
+for i in 1:n loop
+  edge := getNthConnection(PhysicalTrace.Drive,i);
+  writeFile("results/Drive.connections.tsv",edge[1]+"\t"+edge[2]+"\n",true);
+end for;
+simulate(PhysicalTrace.Drive,startTime=0,stopTime=1,numberOfIntervals=200,tolerance=1e-10,outputFormat="csv",fileNamePrefix="Drive");
+getErrorString();
