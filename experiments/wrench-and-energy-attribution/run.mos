@@ -1,0 +1,67 @@
+if not loadModel(Modelica, {"4.1.0"}, requireExactVersion=true) then
+  print(getErrorString()); exit(1);
+end if;
+if getVersion(Modelica) <> "4.1.0" then exit(1); end if;
+if not loadFile("PhysicalTrace.mo") then print(getErrorString()); exit(1); end if;
+setCommandLineOptions("-d=infoXmlOperations");
+writeFile("results/Body.source.mo",list(Modelica.Mechanics.MultiBody.Parts.Body));
+writeFile("results/FixedTranslation.source.mo",list(Modelica.Mechanics.MultiBody.Parts.FixedTranslation));
+writeFile("results/WorldForce.source.mo",list(Modelica.Mechanics.MultiBody.Forces.WorldForce));
+writeFile("results/WorldTorque.source.mo",list(Modelica.Mechanics.MultiBody.Forces.WorldTorque));
+writeFile("results/BasicWorldForce.source.mo",list(Modelica.Mechanics.MultiBody.Forces.Internal.BasicWorldForce));
+writeFile("results/BasicWorldTorque.source.mo",list(Modelica.Mechanics.MultiBody.Forces.Internal.BasicWorldTorque));
+writeFile("results/RotationalEMF.source.mo",list(Modelica.Electrical.Analog.Basic.RotationalEMF));
+writeFile("results/IdealGearR2T.source.mo",list(Modelica.Mechanics.Rotational.Components.IdealGearR2T));
+checkModel(PhysicalTrace.Wrench);
+getErrorString();
+flat := instantiateModel(PhysicalTrace.Wrench);
+if flat == "" then print(getErrorString()); exit(1); end if;
+if not writeFile("results/Wrench.flat.mo",flat) then exit(1); end if;
+inst := getModelInstance(PhysicalTrace.Wrench);
+if inst == "" then print(getErrorString()); exit(1); end if;
+if not writeFile("results/Wrench.instance.json",inst) then exit(1); end if;
+n := getConnectionCount(PhysicalTrace.Wrench);
+if n <= 0 then print(getErrorString()); exit(1); end if;
+writeFile("results/Wrench.connections.tsv","");
+for i in 1:n loop
+  edge := getNthConnection(PhysicalTrace.Wrench,i);
+  writeFile("results/Wrench.connections.tsv",edge[1]+"\t"+edge[2]+"\n",true);
+end for;
+simulate(PhysicalTrace.Wrench,startTime=0,stopTime=1,numberOfIntervals=200,tolerance=1e-10,outputFormat="csv",fileNamePrefix="Wrench");
+getErrorString();
+
+checkModel(PhysicalTrace.ChangedWrench);
+getErrorString();
+flat := instantiateModel(PhysicalTrace.ChangedWrench);
+if flat == "" then print(getErrorString()); exit(1); end if;
+if not writeFile("results/ChangedWrench.flat.mo",flat) then exit(1); end if;
+inst := getModelInstance(PhysicalTrace.ChangedWrench);
+if inst == "" then print(getErrorString()); exit(1); end if;
+if not writeFile("results/ChangedWrench.instance.json",inst) then exit(1); end if;
+n := getConnectionCount(PhysicalTrace.ChangedWrench);
+if n <= 0 then print(getErrorString()); exit(1); end if;
+writeFile("results/ChangedWrench.connections.tsv","");
+for i in 1:n loop
+  edge := getNthConnection(PhysicalTrace.ChangedWrench,i);
+  writeFile("results/ChangedWrench.connections.tsv",edge[1]+"\t"+edge[2]+"\n",true);
+end for;
+simulate(PhysicalTrace.ChangedWrench,startTime=0,stopTime=1,numberOfIntervals=200,tolerance=1e-10,outputFormat="csv",fileNamePrefix="ChangedWrench");
+getErrorString();
+
+checkModel(PhysicalTrace.Drive);
+getErrorString();
+flat := instantiateModel(PhysicalTrace.Drive);
+if flat == "" then print(getErrorString()); exit(1); end if;
+if not writeFile("results/Drive.flat.mo",flat) then exit(1); end if;
+inst := getModelInstance(PhysicalTrace.Drive);
+if inst == "" then print(getErrorString()); exit(1); end if;
+if not writeFile("results/Drive.instance.json",inst) then exit(1); end if;
+n := getConnectionCount(PhysicalTrace.Drive);
+if n <= 0 then print(getErrorString()); exit(1); end if;
+writeFile("results/Drive.connections.tsv","");
+for i in 1:n loop
+  edge := getNthConnection(PhysicalTrace.Drive,i);
+  writeFile("results/Drive.connections.tsv",edge[1]+"\t"+edge[2]+"\n",true);
+end for;
+simulate(PhysicalTrace.Drive,startTime=0,stopTime=1,numberOfIntervals=200,tolerance=1e-10,outputFormat="csv",fileNamePrefix="Drive");
+getErrorString();
