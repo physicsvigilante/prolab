@@ -1,0 +1,4 @@
+PlanarMechanics: https://github.com/dzimmer/PlanarMechanics/tree/8cfd91913caf663ee4b7918790165a266f477f95 (1.7.0; upstream BSD-3-Clause)
+Sollab: https://github.com/physicsvigilante/sollab/tree/7d18b5a40f5d48329316b64b7719903e8ab4ec40 (BSD-3-Clause)
+The isolated experiment Dockerfile fetches these exact source revisions at image build, then retains the existing offline run boundary.
+Overlay exporter, convenience functions, reader and template copied from ProLab 3791c8c2aaebe516394b922b84f40edfc9904f62, based on Sollab lab/native-overlay b0731bb and lab/native-query-core 92d530a. No physics/overlay implementations modified.

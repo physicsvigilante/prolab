@@ -1,0 +1,16 @@
+if not loadModel(Modelica, {"4.1.0"}, requireExactVersion=true) then print(getErrorString()); exit(1); end if;
+if getVersion(Modelica) <> "4.1.0" then exit(1); end if;
+if not loadFile("/opt/planarmechanics/PlanarMechanics/package.mo") then print(getErrorString()); exit(1); end if;
+if getVersion(PlanarMechanics) <> "1.7.0" then print(getErrorString()); exit(1); end if;
+if not loadFile("/opt/sollab/Sollab/package.mo") then print(getErrorString()); exit(1); end if;
+print("PlanarMechanics " + getVersion(PlanarMechanics) + " Sollab " + getVersion(Sollab) + "\n");
+if not loadFile("FivePulleySpringTackle.mo") then print(getErrorString()); exit(1); end if;
+if not loadFile("OverlayProbe.mo") then print(getErrorString()); exit(1); end if;
+if not setCommandLineOptions("-d=visxml") then print(getErrorString()); exit(1); end if;
+checkModel(FivePulleySpringTackle);
+getErrorString();
+if not writeFile("results/FivePulley.instance.json", getModelInstance(FivePulleySpringTackle)) then exit(1); end if;
+simulate(FivePulleySpringTackle,startTime=0,stopTime=10,numberOfIntervals=1000,tolerance=1e-10,outputFormat="mat",fileNamePrefix="FivePulley");
+getErrorString();
+translateModel(OverlayProbe.TemplateScene,fileNamePrefix="Template");
+getErrorString();
