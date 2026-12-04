@@ -1,0 +1,14 @@
+if not loadModel(Modelica, {"4.1.0"}, requireExactVersion=true) then print(getErrorString()); exit(1); end if;
+if getVersion(Modelica) <> "4.1.0" then exit(1); end if;
+if not loadFile("OverlayProbe.mo") then print(getErrorString()); exit(1); end if;
+setCommandLineOptions("-d=visxml");
+checkModel(OverlayProbe.Base);
+getErrorString();
+writeFile("results/Base.instance.json",getModelInstance(OverlayProbe.Base));
+writeFile("results/Base.flat.mo",instantiateModel(OverlayProbe.Base));
+simulate(OverlayProbe.Base,startTime=0,stopTime=4,numberOfIntervals=400,tolerance=1e-10,outputFormat="mat",fileNamePrefix="Base");
+getErrorString();
+simulate(OverlayProbe.Changed,startTime=0,stopTime=4,numberOfIntervals=400,tolerance=1e-10,outputFormat="mat",fileNamePrefix="Changed");
+getErrorString();
+translateModel(OverlayProbe.TemplateScene,fileNamePrefix="Template");
+getErrorString();
