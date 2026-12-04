@@ -21,7 +21,7 @@ def chk(a,b,where,t=tol):
 def sym(x): return S.Symbol(x,real=True)
 def parse(text,prefix=""):
     """Restricted scalar expressions only; derivatives kept as named channels."""
-    text=text.strip().rstrip(";")
+    text=text.strip().rstrip("; \t\r\n")
     # Derivatives of a single reference, no general function/DAE parsing.
     text=re.sub(r"\bder\(\s*([\w.]+)\s*\)",lambda m:"D_"+m[1].replace(".","__"),text)
     tree=ast.parse(text.replace("^","**"),mode="eval")
@@ -55,6 +55,8 @@ def select(cls,lhs):
         a,b=q.split("=",1)
         if re.sub(r"\s+","",a)==wanted:
             choices.append((q,a,b))
+    if cls=="RotationalEMF" and wanted=="tau":
+        choices=[q for q in choices if re.sub(r"\s+","",q[2]).rstrip(";")=="-k*i"]
     assert len(choices)==1,(cls,lhs,inventory(cls))
     return choices[0]
 def law(cls,lhs,instance):
