@@ -1,0 +1,65 @@
+if not loadModel(Modelica, {"4.1.0"}, requireExactVersion=true) then
+  print(getErrorString()); exit(1);
+end if;
+if getVersion(Modelica) <> "4.1.0" then exit(1); end if;
+print("PROLAB_MSL=" + getVersion(Modelica) + "\n");
+if not loadFile("Attribution.mo") then print(getErrorString()); exit(1); end if;
+setCommandLineOptions("-d=infoXmlOperations");
+writeFile("results/Mass.source.mo",list(Modelica.Mechanics.Translational.Components.Mass));
+writeFile("results/Spring.source.mo",list(Modelica.Mechanics.Translational.Components.Spring));
+writeFile("results/Damper.source.mo",list(Modelica.Mechanics.Translational.Components.Damper));
+writeFile("results/Flange_a.source.mo",list(Modelica.Mechanics.Translational.Interfaces.Flange_a));
+writeFile("results/Flange_b.source.mo",list(Modelica.Mechanics.Translational.Interfaces.Flange_b));
+checkModel(Attribution.OneReceiver);
+getErrorString();
+flat := instantiateModel(Attribution.OneReceiver);
+if flat == "" then print(getErrorString()); exit(1); end if;
+if not writeFile("results/OneReceiver.flat.mo",flat) then exit(1); end if;
+instance := getModelInstance(Attribution.OneReceiver);
+if instance == "" then print(getErrorString()); exit(1); end if;
+if not writeFile("results/OneReceiver.instance.json",instance) then exit(1); end if;
+n := getConnectionCount(Attribution.OneReceiver);
+if n <= 0 then print(getErrorString()); exit(1); end if;
+writeFile("results/OneReceiver.connections.tsv","");
+for i in 1:n loop
+  edge := getNthConnection(Attribution.OneReceiver,i);
+  writeFile("results/OneReceiver.connections.tsv",edge[1]+"\t"+edge[2]+"\n",true);
+end for;
+simulate(Attribution.OneReceiver,startTime=0,stopTime=2,numberOfIntervals=200,tolerance=1e-10,outputFormat="csv",fileNamePrefix="OneReceiver");
+getErrorString();
+
+checkModel(Attribution.SeparateReceivers);
+getErrorString();
+flat := instantiateModel(Attribution.SeparateReceivers);
+if flat == "" then print(getErrorString()); exit(1); end if;
+if not writeFile("results/SeparateReceivers.flat.mo",flat) then exit(1); end if;
+instance := getModelInstance(Attribution.SeparateReceivers);
+if instance == "" then print(getErrorString()); exit(1); end if;
+if not writeFile("results/SeparateReceivers.instance.json",instance) then exit(1); end if;
+n := getConnectionCount(Attribution.SeparateReceivers);
+if n <= 0 then print(getErrorString()); exit(1); end if;
+writeFile("results/SeparateReceivers.connections.tsv","");
+for i in 1:n loop
+  edge := getNthConnection(Attribution.SeparateReceivers,i);
+  writeFile("results/SeparateReceivers.connections.tsv",edge[1]+"\t"+edge[2]+"\n",true);
+end for;
+simulate(Attribution.SeparateReceivers,startTime=0,stopTime=2,numberOfIntervals=200,tolerance=1e-10,outputFormat="csv",fileNamePrefix="SeparateReceivers");
+getErrorString();
+
+checkModel(Attribution.SharedReceivers);
+getErrorString();
+flat := instantiateModel(Attribution.SharedReceivers);
+if flat == "" then print(getErrorString()); exit(1); end if;
+if not writeFile("results/SharedReceivers.flat.mo",flat) then exit(1); end if;
+instance := getModelInstance(Attribution.SharedReceivers);
+if instance == "" then print(getErrorString()); exit(1); end if;
+if not writeFile("results/SharedReceivers.instance.json",instance) then exit(1); end if;
+n := getConnectionCount(Attribution.SharedReceivers);
+if n <= 0 then print(getErrorString()); exit(1); end if;
+writeFile("results/SharedReceivers.connections.tsv","");
+for i in 1:n loop
+  edge := getNthConnection(Attribution.SharedReceivers,i);
+  writeFile("results/SharedReceivers.connections.tsv",edge[1]+"\t"+edge[2]+"\n",true);
+end for;
+simulate(Attribution.SharedReceivers,startTime=0,stopTime=2,numberOfIntervals=200,tolerance=1e-10,outputFormat="csv",fileNamePrefix="SharedReceivers");
+getErrorString();
